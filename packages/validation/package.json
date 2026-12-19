@@ -37,19 +37,15 @@
     "clean": "rm -rf dist"
   },
   "dependencies": {
-    "@reaatech/agent-handoff": "workspace:*"
-  },
-  "peerDependencies": {
-    "zod": "^3.23.0"
-  },
-  "peerDependenciesMeta": {
-    "zod": {
-      "optional": true
-    }
+    "@reaatech/agent-handoff": "workspace:*",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
-    "tsup": "^8.4.0",
-    "typescript": "^5.8.3",
-    "vitest": "^3.2.6"
+    "tsup": "^9.0.0",
+    "typescript": "npm:@typescript/typescript6@6.0.2",
+    "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=22.18.0"
   }
 }

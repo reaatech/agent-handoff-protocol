@@ -28,6 +28,7 @@ Thank you for your interest in contributing to the Agent Handoff Protocol! We we
    ```
 
 4. **Verify everything works:**
+
    ```bash
    pnpm test
    pnpm build
@@ -100,6 +101,7 @@ Feature suggestions are always welcome! Please create an issue with:
    ```
 
 6. **Build the project** to ensure no compilation errors:
+
    ```bash
    pnpm build
    ```

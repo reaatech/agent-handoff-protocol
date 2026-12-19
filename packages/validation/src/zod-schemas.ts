@@ -12,7 +12,7 @@ const handoffPayloadSchema = z.object({
       role: z.enum(['user', 'assistant', 'system', 'tool']),
       content: z.string(),
       timestamp: z.date(),
-      metadata: z.record(z.unknown()).optional(),
+      metadata: z.record(z.string(), z.unknown()).optional(),
     }),
   ),
   compressedContext: z.object({
@@ -51,22 +51,22 @@ const handoffPayloadSchema = z.object({
     compressedTokenCount: z.number().min(0),
     compressionRatio: z.number().min(0),
   }),
-  handoffReason: z.record(z.unknown()),
+  handoffReason: z.record(z.string(), z.unknown()),
   userMetadata: z.object({
     userId: z.string(),
-    preferences: z.record(z.unknown()).optional(),
+    preferences: z.record(z.string(), z.unknown()).optional(),
     language: z.string().optional(),
     timezone: z.string().optional(),
   }),
   conversationState: z.object({
     currentIntent: z.string().optional(),
-    resolvedEntities: z.record(z.unknown()),
+    resolvedEntities: z.record(z.string(), z.unknown()),
     openQuestions: z.array(z.string()),
-    contextVariables: z.record(z.unknown()),
+    contextVariables: z.record(z.string(), z.unknown()),
   }),
   createdAt: z.date(),
   expiresAt: z.date().optional(),
-  customData: z.record(z.unknown()).optional(),
+  customData: z.record(z.string(), z.unknown()).optional(),
 });
 
 const agentCapabilitiesSchema = z.object({
@@ -86,7 +86,7 @@ const agentCapabilitiesSchema = z.object({
   ),
   availability: z.enum(['available', 'busy', 'away', 'offline']),
   version: z.string(),
-  metadata: z.record(z.unknown()).optional(),
+  metadata: z.record(z.string(), z.unknown()).optional(),
 });
 
 export function createZodValidator(): (
@@ -100,11 +100,11 @@ export function createZodValidator(): (
     const errors: string[] = [];
 
     if (!payloadResult.success) {
-      errors.push(...payloadResult.error.errors.map((e) => `${e.path.join('.')}: ${e.message}`));
+      errors.push(...payloadResult.error.issues.map((e) => `${e.path.join('.')}: ${e.message}`));
     }
 
     if (!agentResult.success) {
-      errors.push(...agentResult.error.errors.map((e) => `${e.path.join('.')}: ${e.message}`));
+      errors.push(...agentResult.error.issues.map((e) => `${e.path.join('.')}: ${e.message}`));
     }
 
     return {

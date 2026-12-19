@@ -28,25 +28,30 @@ pnpm add @reaatech/agent-handoff-transport
 ## Quick Start
 
 ```typescript
-import {
-  MCPTransport,
-  A2ATransport,
-  TransportFactory,
-} from '@reaatech/agent-handoff-transport';
+import { MCPTransport, A2ATransport, TransportFactory } from '@reaatech/agent-handoff-transport';
 
 // MCP transport
 const mcpTransport = new MCPTransport({
   async callTool(params) {
     return { accepted: true, responseCode: 200 };
   },
-  async ping(serverId) { /* noop */ },
+  async ping(serverId) {
+    /* noop */
+  },
 });
 
 // A2A transport with auth
-const a2aTransport = new A2ATransport({
-  async get(url) { return { status: 200 }; },
-  async post(url, body) { return { status: 200, data: body }; },
-}, { authHeaders: { 'x-api-key': 'sk-abc123' } });
+const a2aTransport = new A2ATransport(
+  {
+    async get(url) {
+      return { status: 200 };
+    },
+    async post(url, body) {
+      return { status: 200, data: body };
+    },
+  },
+  { authHeaders: { 'x-api-key': 'sk-abc123' } },
+);
 
 // Auto-select best transport
 const factory = new TransportFactory([mcpTransport, a2aTransport]);
@@ -58,10 +63,10 @@ const transport = factory.getTransport(agentCapabilities);
 
 ### Transports
 
-| Export | Priority | Protocol | Description |
-|---|---|---|---|
-| `MCPTransport` | 1 | MCP | Tool-call-based handoffs via `accept_handoff` |
-| `A2ATransport` | 2 | HTTP | RESTful handoffs with retry and health checks |
+| Export         | Priority | Protocol | Description                                   |
+| -------------- | -------- | -------- | --------------------------------------------- |
+| `MCPTransport` | 1        | MCP      | Tool-call-based handoffs via `accept_handoff` |
+| `A2ATransport` | 2        | HTTP     | RESTful handoffs with retry and health checks |
 
 ### `MCPTransport`
 
@@ -71,10 +76,10 @@ new MCPTransport(client: MCPClient)
 
 #### `MCPClient` Interface
 
-| Method | Description |
-|---|---|
+| Method             | Description                                          |
+| ------------------ | ---------------------------------------------------- |
 | `callTool(params)` | Invoke `accept_handoff` tool with snake_case payload |
-| `ping(serverId)` | Validate connection to MCP server |
+| `ping(serverId)`   | Validate connection to MCP server                    |
 
 The transport converts `HandoffPayload` to snake_case MCP tool-call arguments and parses the response. Connection validation uses `ping`. Max payload: 10 MB.
 
@@ -86,16 +91,16 @@ new A2ATransport(client: HttpClient, options?: A2ATransportOptions)
 
 #### `HttpClient` Interface
 
-| Method | Description |
-|---|---|
-| `get(url)` | Health check via GET `{endpoint}/health` |
+| Method            | Description                                 |
+| ----------------- | ------------------------------------------- |
+| `get(url)`        | Health check via GET `{endpoint}/health`    |
 | `post(url, body)` | Send handoff via POST `{endpoint}/handoffs` |
 
 #### `A2ATransportOptions`
 
-| Property | Type | Default | Description |
-|---|---|---|---|
-| `authHeaders` | `Record<string, string>` | `{}` | Custom headers added to all requests |
+| Property      | Type                     | Default | Description                          |
+| ------------- | ------------------------ | ------- | ------------------------------------ |
+| `authHeaders` | `Record<string, string>` | `{}`    | Custom headers added to all requests |
 
 Uses `withRetry` from `@reaatech/agent-handoff` for network errors and 5xx responses. Exponential backoff with full jitter. Max payload: 50 MB.
 
@@ -105,13 +110,13 @@ Uses `withRetry` from `@reaatech/agent-handoff` for network errors and 5xx respo
 new TransportFactory(transports: TransportLayer[], healthTtlMs?: number)
 ```
 
-| Method | Description |
-|---|---|
+| Method                            | Description                                        |
+| --------------------------------- | -------------------------------------------------- |
 | `getTransport(agent, preferred?)` | Select transport by user preference or auto-detect |
-| `registerTransport(transport)` | Add a new transport layer |
-| `unregisterTransport(name)` | Remove a transport by name |
-| `checkHealth(agent)` | Pre-warm health cache for an agent |
-| `getRegisteredTransports()` | List all registered transport names |
+| `registerTransport(transport)`    | Add a new transport layer                          |
+| `unregisterTransport(name)`       | Remove a transport by name                         |
+| `checkHealth(agent)`              | Pre-warm health cache for an agent                 |
+| `getRegisteredTransports()`       | List all registered transport names                |
 
 Auto-selection: returns the highest-priority transport whose `validateConnection` returns `true`. Health results are cached with a 30-second TTL. Pass `preferred: 'mcp'` or `preferred: 'a2a'` to override auto-selection.
 

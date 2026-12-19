@@ -1,7 +1,7 @@
 import type { AgentCapabilities, HandoffPayload, Message } from '@reaatech/agent-handoff';
 import { HybridCompressor } from '@reaatech/agent-handoff-compression';
 import { CapabilityBasedRouter } from '@reaatech/agent-handoff-routing';
-import { bench, describe } from 'vitest';
+import { Bench } from 'tinybench';
 
 function makeMessages(count: number): Message[] {
   return Array.from({ length: count }, (_, i) => ({
@@ -56,41 +56,40 @@ function makePayload(): HandoffPayload {
   };
 }
 
-describe('Compression latency', () => {
-  const compressor = new HybridCompressor();
+const benchmark = new Bench({ time: 100 });
+const compressor = new HybridCompressor();
 
-  bench('100 messages', async () => {
-    await compressor.compress(makeMessages(100), { maxTokens: 500, strategy: 'hybrid' });
-  });
-
-  bench('500 messages', async () => {
-    await compressor.compress(makeMessages(500), { maxTokens: 500, strategy: 'hybrid' });
-  });
-
-  bench('1000 messages', async () => {
-    await compressor.compress(makeMessages(1000), { maxTokens: 500, strategy: 'hybrid' });
-  });
+benchmark.add('compression: 100 messages', async () => {
+  await compressor.compress(makeMessages(100), { maxTokens: 500, strategy: 'hybrid' });
 });
 
-describe('Routing decision latency', () => {
-  const router = new CapabilityBasedRouter({
-    minConfidenceThreshold: 0.7,
-    ambiguityThreshold: 0.15,
-    maxAlternatives: 3,
-    policy: 'best_effort',
-  });
-
-  const payload = makePayload();
-
-  bench('5 agents', async () => {
-    await router.route(payload, makeAgents(5));
-  });
-
-  bench('20 agents', async () => {
-    await router.route(payload, makeAgents(20));
-  });
-
-  bench('100 agents', async () => {
-    await router.route(payload, makeAgents(100));
-  });
+benchmark.add('compression: 500 messages', async () => {
+  await compressor.compress(makeMessages(500), { maxTokens: 500, strategy: 'hybrid' });
 });
+
+benchmark.add('compression: 1000 messages', async () => {
+  await compressor.compress(makeMessages(1000), { maxTokens: 500, strategy: 'hybrid' });
+});
+
+const router = new CapabilityBasedRouter({
+  minConfidenceThreshold: 0.7,
+  ambiguityThreshold: 0.15,
+  maxAlternatives: 3,
+  policy: 'best_effort',
+});
+const payload = makePayload();
+
+benchmark.add('routing: 5 agents', async () => {
+  await router.route(payload, makeAgents(5));
+});
+
+benchmark.add('routing: 20 agents', async () => {
+  await router.route(payload, makeAgents(20));
+});
+
+benchmark.add('routing: 100 agents', async () => {
+  await router.route(payload, makeAgents(100));
+});
+
+await benchmark.run();
+console.table(benchmark.table());

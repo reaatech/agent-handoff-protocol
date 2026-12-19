@@ -152,27 +152,7 @@ pnpm test --coverage
 
 ### Performance Benchmarks
 
-Use Vitest bench for performance tests:
-
-```typescript
-import { bench, describe } from 'vitest';
-import { HybridCompressor } from '../../src/compression';
-import { createLargeMessageHistory } from '../fixtures/messages';
-
-describe('compression performance', () => {
-  const compressor = new HybridCompressor();
-
-  bench('compress 100 messages', async () => {
-    const messages = createLargeMessageHistory(100);
-    await compressor.compress(messages, { maxTokens: 2000, strategy: 'hybrid' });
-  });
-
-  bench('compress 1000 messages', async () => {
-    const messages = createLargeMessageHistory(1000);
-    await compressor.compress(messages, { maxTokens: 2000, strategy: 'hybrid' });
-  });
-});
-```
+Benchmarks use Tinybench through `pnpm benchmark`; see `packages/protocol/src/performance.bench.ts` for the compression and routing suites.
 
 ## Common Pitfalls
 

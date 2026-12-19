@@ -68,47 +68,47 @@ const result = await withRetry(() => fetchSomething(), {
 
 ### Types
 
-| Export | Description |
-|---|---|
-| `HandoffPayload` | Complete handoff data: session history, compressed context, metadata |
-| `CompressedContext` | Compression output: summary, key facts, intents, entities, open items |
-| `AgentCapabilities` | Agent descriptor: skills, domains, load, languages, availability |
-| `RoutingDecision` | Discriminated union: `PrimaryRoute` \| `ClarificationRoute` \| `FallbackRoute` |
-| `HandoffConfig` | Compression, routing, transport, and trigger configuration |
-| `HandoffTrigger` | Discriminated union of 5 trigger types |
-| `HandoffContext` | Input context for `HandoffManager.executeHandoff()` |
-| `HandoffOptions` | Optional overrides: source agent, timeout, transport preference |
-| `HandoffResult` | Result type: success/failure, receiving agent, routing decision |
-| `Message` | Conversation message: id, role, content, timestamp |
-| `TransportLayer` | Interface: `sendHandoff`, `validateConnection`, `getCapabilities` |
-| `ContextCompressor` | Interface: `compress` + `estimateTokens` |
-| `HandoffRouter` | Interface: `route` returning a `RoutingDecision` |
-| `DeepPartial` | Recursive partial utility type |
+| Export              | Description                                                                    |
+| ------------------- | ------------------------------------------------------------------------------ |
+| `HandoffPayload`    | Complete handoff data: session history, compressed context, metadata           |
+| `CompressedContext` | Compression output: summary, key facts, intents, entities, open items          |
+| `AgentCapabilities` | Agent descriptor: skills, domains, load, languages, availability               |
+| `RoutingDecision`   | Discriminated union: `PrimaryRoute` \| `ClarificationRoute` \| `FallbackRoute` |
+| `HandoffConfig`     | Compression, routing, transport, and trigger configuration                     |
+| `HandoffTrigger`    | Discriminated union of 5 trigger types                                         |
+| `HandoffContext`    | Input context for `HandoffManager.executeHandoff()`                            |
+| `HandoffOptions`    | Optional overrides: source agent, timeout, transport preference                |
+| `HandoffResult`     | Result type: success/failure, receiving agent, routing decision                |
+| `Message`           | Conversation message: id, role, content, timestamp                             |
+| `TransportLayer`    | Interface: `sendHandoff`, `validateConnection`, `getCapabilities`              |
+| `ContextCompressor` | Interface: `compress` + `estimateTokens`                                       |
+| `HandoffRouter`     | Interface: `route` returning a `RoutingDecision`                               |
+| `DeepPartial`       | Recursive partial utility type                                                 |
 
 ### Errors
 
 All errors extend `HandoffError` which includes `code: HandoffErrorCode`, `message: string`, and optional `details`.
 
-| Class | Code | When |
-|---|---|---|
-| `HandoffError` | (custom) | Base class for all handoff errors |
-| `TransportError` | `transport_error` | Transport layer failure |
-| `ValidationError` | `validation_error` | Payload incompatible with target agent; includes `validationErrors[]` |
-| `TimeoutError` | `timeout_error` | Handoff exceeded timeout; includes `timeoutMs` |
-| `RejectionError` | `rejection_error` | Target agent rejected; includes `rejectionReason` |
-| `RoutingError` | `routing_error` | No suitable agent found |
-| `CompressionError` | `compression_error` | Context compression failed |
-| `ConfigurationError` | `configuration_error` | Invalid configuration |
+| Class                | Code                  | When                                                                  |
+| -------------------- | --------------------- | --------------------------------------------------------------------- |
+| `HandoffError`       | (custom)              | Base class for all handoff errors                                     |
+| `TransportError`     | `transport_error`     | Transport layer failure                                               |
+| `ValidationError`    | `validation_error`    | Payload incompatible with target agent; includes `validationErrors[]` |
+| `TimeoutError`       | `timeout_error`       | Handoff exceeded timeout; includes `timeoutMs`                        |
+| `RejectionError`     | `rejection_error`     | Target agent rejected; includes `rejectionReason`                     |
+| `RoutingError`       | `routing_error`       | No suitable agent found                                               |
+| `CompressionError`   | `compression_error`   | Context compression failed                                            |
+| `ConfigurationError` | `configuration_error` | Invalid configuration                                                 |
 
 ### Utilities
 
-| Export | Description |
-|---|---|
-| `TypedEventEmitter<EventMap>` | Type-safe event emitter with `on`, `off`, `once`, `emit` |
-| `withRetry` | Async retry with exponential/linear backoff + full jitter |
-| `pickDefined` | Build object from key-value pairs, omitting `undefined` values |
-| `createHandoffConfig` | Deep-merge partial config with `defaultHandoffConfig` |
-| `defaultHandoffConfig` | Sensible defaults for compression, routing, transport, triggers |
+| Export                        | Description                                                     |
+| ----------------------------- | --------------------------------------------------------------- |
+| `TypedEventEmitter<EventMap>` | Type-safe event emitter with `on`, `off`, `once`, `emit`        |
+| `withRetry`                   | Async retry with exponential/linear backoff + full jitter       |
+| `pickDefined`                 | Build object from key-value pairs, omitting `undefined` values  |
+| `createHandoffConfig`         | Deep-merge partial config with `defaultHandoffConfig`           |
+| `defaultHandoffConfig`        | Sensible defaults for compression, routing, transport, triggers |
 
 ## Related Packages
 

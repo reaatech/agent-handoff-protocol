@@ -643,6 +643,18 @@ const trigger = {
 
 ---
 
+## CI and Releases
+
+CI uses pnpm 12.30.1, Node 22.18/24/26, TypeScript 7, Vitest 5, and Biome 2. Gates include lint/format, build/typecheck, coverage, Tinybench benchmarks, packed-package ESM/CJS/type consumers, strict pnpm audit, Trivy, and CodeQL.
+
+Releases use Changesets and GitHub OIDC npm trusted publishing:
+
+1. Merge an isolated fix branch with a Changeset after CI passes.
+2. Dispatch `release.yml` to create the Version Packages PR.
+3. Review and merge that PR after CI passes.
+4. Dispatch `release.yml` again to publish with npm provenance.
+5. Verify npm, tags, GitHub releases, and the idempotent GitHub Packages mirror.
+
 ## Integration with Development Workflow
 
 ### Daily Development
