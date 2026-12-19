@@ -120,7 +120,12 @@ const result = await manager.executeHandoff({
   sessionId: 'session-123',
   conversationId: 'conv-456',
   messages: [
-    { id: 'm1', role: 'user', content: 'How do I define a generic interface?', timestamp: new Date() },
+    {
+      id: 'm1',
+      role: 'user',
+      content: 'How do I define a generic interface?',
+      timestamp: new Date(),
+    },
   ],
   trigger: {
     type: 'specialist_required',
@@ -139,14 +144,14 @@ See the [`examples/`](./examples/) directory for working samples including custo
 
 ## Packages
 
-| Package | Description |
-|---|---|
-| [`@reaatech/agent-handoff`](./packages/core) | Core types, utilities, error classes, and configuration |
+| Package                                                         | Description                                                      |
+| --------------------------------------------------------------- | ---------------------------------------------------------------- |
+| [`@reaatech/agent-handoff`](./packages/core)                    | Core types, utilities, error classes, and configuration          |
 | [`@reaatech/agent-handoff-compression`](./packages/compression) | Context compression strategies (hybrid, summary, sliding window) |
-| [`@reaatech/agent-handoff-routing`](./packages/routing) | Intelligent agent routing engine with weighted scoring |
-| [`@reaatech/agent-handoff-transport`](./packages/transport) | MCP and A2A transport layers with health-checked factory |
-| [`@reaatech/agent-handoff-validation`](./packages/validation) | Payload validation with Zod (optional) or manual fallback |
-| [`@reaatech/agent-handoff-protocol`](./packages/protocol) | Full orchestration layer — re-exports everything |
+| [`@reaatech/agent-handoff-routing`](./packages/routing)         | Intelligent agent routing engine with weighted scoring           |
+| [`@reaatech/agent-handoff-transport`](./packages/transport)     | MCP and A2A transport layers with health-checked factory         |
+| [`@reaatech/agent-handoff-validation`](./packages/validation)   | Payload validation with Zod (optional) or manual fallback        |
+| [`@reaatech/agent-handoff-protocol`](./packages/protocol)       | Full orchestration layer — re-exports everything                 |
 
 ## Documentation
 

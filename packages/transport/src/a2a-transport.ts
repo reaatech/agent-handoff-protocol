@@ -66,22 +66,26 @@ export class A2ATransport implements TransportLayer {
   async sendHandoff(request: HandoffRequest): Promise<HandoffResponse> {
     const endpoint = this.getAgentEndpoint(request.targetAgent);
     const url = `${endpoint}/handoffs`;
+    const body = {
+      payload: request.payload,
+      sourceAgent: request.sourceAgent,
+      requireExplicitAcceptance: request.requireExplicitAcceptance,
+      timestamp: new Date().toISOString(),
+    };
+    const payloadSize = Buffer.byteLength(JSON.stringify(body));
+    const maxPayloadSizeBytes = this.getCapabilities().maxPayloadSizeBytes;
+    if (payloadSize > maxPayloadSizeBytes) {
+      throw new ValidationError('A2A handoff exceeds the maximum payload size', [
+        `payload is ${payloadSize} bytes; maximum is ${maxPayloadSizeBytes} bytes`,
+      ]);
+    }
 
     const response = await withRetry(
       () =>
-        this.httpClient.post(
-          url,
-          {
-            payload: request.payload,
-            sourceAgent: request.sourceAgent,
-            requireExplicitAcceptance: request.requireExplicitAcceptance,
-            timestamp: new Date().toISOString(),
-          },
-          {
-            ...(this.authHeaders ? { headers: this.authHeaders } : {}),
-            timeout: request.timeout ?? 30000,
-          },
-        ),
+        this.httpClient.post(url, body, {
+          ...(this.authHeaders ? { headers: this.authHeaders } : {}),
+          timeout: request.timeout ?? 30000,
+        }),
       {
         maxRetries: 3,
         backoff: 'exponential',
@@ -164,6 +168,33 @@ export class A2ATransport implements TransportLayer {
         agentId: agent.agentId,
       });
     }
-    return endpoint;
+    let url: URL;
+    try {
+      url = new URL(endpoint);
+    } catch {
+      throw new TransportError(`Agent ${agent.agentId} has an invalid A2A endpoint`, {
+        agentId: agent.agentId,
+      });
+    }
+    if (url.protocol !== 'https:' && url.protocol !== 'http:') {
+      throw new TransportError(`Agent ${agent.agentId} has an unsupported A2A protocol`, {
+        agentId: agent.agentId,
+      });
+    }
+    if (url.username || url.password) {
+      throw new TransportError(`Agent ${agent.agentId} has credentials in its A2A endpoint`, {
+        agentId: agent.agentId,
+      });
+    }
+    if (url.protocol !== 'https:' && process.env.NODE_ENV !== 'development') {
+      throw new TransportError(`Agent ${agent.agentId} requires an HTTPS A2A endpoint`, {
+        agentId: agent.agentId,
+      });
+    }
+    let normalized = endpoint;
+    while (normalized.endsWith('/')) {
+      normalized = normalized.slice(0, -1);
+    }
+    return normalized;
   }
 }

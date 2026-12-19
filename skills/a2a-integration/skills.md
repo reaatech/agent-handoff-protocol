@@ -61,12 +61,12 @@ Implements the A2A (Agent-to-Agent) transport layer using HTTP POST request/resp
 export interface HttpClient {
   get<T>(
     url: string,
-    options?: { headers?: Record<string, string>; timeout?: number }
+    options?: { headers?: Record<string, string>; timeout?: number },
   ): Promise<{ data: T }>;
   post<T>(
     url: string,
     body: unknown,
-    options?: { headers?: Record<string, string>; timeout?: number }
+    options?: { headers?: Record<string, string>; timeout?: number },
   ): Promise<{ data: T }>;
 }
 ```

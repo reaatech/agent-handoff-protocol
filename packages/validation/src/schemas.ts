@@ -6,12 +6,7 @@ export interface ValidationResult {
 }
 
 export type RejectionReason =
-  | 'capability_mismatch'
-  | 'overloaded'
-  | 'invalid_payload'
-  | 'timeout'
-  | 'unavailable'
-  | 'unknown';
+  'capability_mismatch' | 'overloaded' | 'invalid_payload' | 'timeout' | 'unavailable' | 'unknown';
 
 // Manual validation fallback (works without zod)
 export function validatePayloadManual(

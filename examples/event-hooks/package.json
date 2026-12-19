@@ -10,7 +10,10 @@
     "@reaatech/agent-handoff-protocol": "workspace:*"
   },
   "devDependencies": {
-    "tsx": "^4.22.1",
-    "typescript": "^5.8.3"
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2"
+  },
+  "engines": {
+    "node": ">=22.18.0"
   }
 }

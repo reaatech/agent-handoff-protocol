@@ -91,8 +91,18 @@ const result = await manager.executeHandoff({
   sessionId: 'session-123',
   conversationId: 'conv-456',
   messages: [
-    { id: 'm1', role: 'user', content: 'How do I define a generic interface?', timestamp: new Date() },
-    { id: 'm2', role: 'assistant', content: 'Use the `interface` keyword with type parameters.', timestamp: new Date() },
+    {
+      id: 'm1',
+      role: 'user',
+      content: 'How do I define a generic interface?',
+      timestamp: new Date(),
+    },
+    {
+      id: 'm2',
+      role: 'assistant',
+      content: 'Use the `interface` keyword with type parameters.',
+      timestamp: new Date(),
+    },
   ],
   trigger: {
     type: 'specialist_required',
@@ -125,34 +135,34 @@ compress → route → validate → transport → accept/reject → fallback (al
 
 ### Handoff Triggers
 
-| Trigger | Fires when |
-|---|---|
-| `confidence_too_low` | Agent confidence drops below threshold |
-| `topic_boundary_crossed` | Conversation topic changes significantly |
-| `escalation_requested` | User or system requests escalation |
-| `specialist_required` | Task requires skills the current agent lacks |
-| `load_balancing` | Agent load exceeds threshold |
+| Trigger                  | Fires when                                   |
+| ------------------------ | -------------------------------------------- |
+| `confidence_too_low`     | Agent confidence drops below threshold       |
+| `topic_boundary_crossed` | Conversation topic changes significantly     |
+| `escalation_requested`   | User or system requests escalation           |
+| `specialist_required`    | Task requires skills the current agent lacks |
+| `load_balancing`         | Agent load exceeds threshold                 |
 
 ### Lifecycle Events
 
-| Event | Fires |
-|---|---|
-| `handoffStart` | Handoff begins — includes handoffId, sessionId, trigger |
+| Event             | Fires                                                                     |
+| ----------------- | ------------------------------------------------------------------------- |
+| `handoffStart`    | Handoff begins — includes handoffId, sessionId, trigger                   |
 | `handoffComplete` | Target agent accepts — includes duration, receivingAgent, routingDecision |
-| `handoffReject` | All agents rejected — includes reason, routingDecision |
-| `handoffError` | Unexpected failure — includes the error object |
+| `handoffReject`   | All agents rejected — includes reason, routingDecision                    |
+| `handoffError`    | Unexpected failure — includes the error object                            |
 
 ## Package Breakdown
 
 This umbrella package re-exports everything. For finer-grained installs:
 
-| Package | Purpose |
-|---|---|
-| [`@reaatech/agent-handoff`](https://www.npmjs.com/package/@reaatech/agent-handoff) | Core types, errors, utilities, config |
-| [`@reaatech/agent-handoff-compression`](https://www.npmjs.com/package/@reaatech/agent-handoff-compression) | Context compression strategies |
-| [`@reaatech/agent-handoff-routing`](https://www.npmjs.com/package/@reaatech/agent-handoff-routing) | Agent routing engine |
-| [`@reaatech/agent-handoff-transport`](https://www.npmjs.com/package/@reaatech/agent-handoff-transport) | MCP + A2A transports |
-| [`@reaatech/agent-handoff-validation`](https://www.npmjs.com/package/@reaatech/agent-handoff-validation) | Payload validation |
+| Package                                                                                                    | Purpose                               |
+| ---------------------------------------------------------------------------------------------------------- | ------------------------------------- |
+| [`@reaatech/agent-handoff`](https://www.npmjs.com/package/@reaatech/agent-handoff)                         | Core types, errors, utilities, config |
+| [`@reaatech/agent-handoff-compression`](https://www.npmjs.com/package/@reaatech/agent-handoff-compression) | Context compression strategies        |
+| [`@reaatech/agent-handoff-routing`](https://www.npmjs.com/package/@reaatech/agent-handoff-routing)         | Agent routing engine                  |
+| [`@reaatech/agent-handoff-transport`](https://www.npmjs.com/package/@reaatech/agent-handoff-transport)     | MCP + A2A transports                  |
+| [`@reaatech/agent-handoff-validation`](https://www.npmjs.com/package/@reaatech/agent-handoff-validation)   | Payload validation                    |
 
 ## Documentation
 

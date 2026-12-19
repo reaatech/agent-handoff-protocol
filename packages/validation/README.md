@@ -49,34 +49,34 @@ if (!result.isValid) {
 ### `HandoffValidator`
 
 ```typescript
-new HandoffValidator()
+new HandoffValidator();
 ```
 
-| Method | Description |
-|---|---|
+| Method                            | Description                                              |
+| --------------------------------- | -------------------------------------------------------- |
 | `validatePayload(payload, agent)` | Full validation: schema structure + compatibility checks |
 
 Returns `{ isValid: boolean; errors: string[] }`. Validates: payload schema (zod or manual), language compatibility, agent capacity, availability status, and conversation history size.
 
 ### Manual Validation (no Zod required)
 
-| Export | Description |
-|---|---|
-| `validatePayloadManual(payload, agent?)` | Schema-only validation of `HandoffPayload` structure |
-| `validateAgentCapabilitiesManual(capabilities)` | Validate an `AgentCapabilities` object standalone |
-| `validateCompatibilityManual(payload, agent)` | Compatibility checks: language, load, availability |
+| Export                                          | Description                                          |
+| ----------------------------------------------- | ---------------------------------------------------- |
+| `validatePayloadManual(payload, agent?)`        | Schema-only validation of `HandoffPayload` structure |
+| `validateAgentCapabilitiesManual(capabilities)` | Validate an `AgentCapabilities` object standalone    |
+| `validateCompatibilityManual(payload, agent)`   | Compatibility checks: language, load, availability   |
 
 ### Rejection Classification
 
-| Export | Description |
-|---|---|
-| `classifyRejectionReason(message, statusCode?)` | Map HTTP responses and error messages to a `RejectionReason` |
-| `RejectionReason` | Type: `'capability_mismatch' \| 'overloaded' \| 'invalid_payload' \| 'timeout' \| 'unavailable' \| 'unknown'` |
+| Export                                          | Description                                                                                                   |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `classifyRejectionReason(message, statusCode?)` | Map HTTP responses and error messages to a `RejectionReason`                                                  |
+| `RejectionReason`                               | Type: `'capability_mismatch' \| 'overloaded' \| 'invalid_payload' \| 'timeout' \| 'unavailable' \| 'unknown'` |
 
 ### Zod Integration (optional)
 
-| Export | Description |
-|---|---|
+| Export                 | Description                                                               |
+| ---------------------- | ------------------------------------------------------------------------- |
 | `createZodValidator()` | Returns a validator function using Zod schemas (requires `zod` installed) |
 
 The Zod schemas are lazily loaded: `HandoffValidator` tries `import('zod')` on construction. If Zod is available, validation uses the full schema with detailed error messages. If not, it falls back to manual validation — **identical API, identical behavior**.

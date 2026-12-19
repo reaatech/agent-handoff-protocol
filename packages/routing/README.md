@@ -60,17 +60,17 @@ const decision = await router.route(payload, registry.getAll());
 
 ### Router
 
-| Export | Description |
-|---|---|
+| Export                  | Description                                                       |
+| ----------------------- | ----------------------------------------------------------------- |
 | `CapabilityBasedRouter` | Weighted scoring router with configurable thresholds and policies |
 
 #### Routing Policies
 
-| Policy | Behavior |
-|---|---|
-| `strict` | Reject below `minConfidenceThreshold` — no best-effort fallthrough |
-| `best_effort` | Route to highest-scoring agent even below threshold |
-| `hierarchical` | Delegate to specialization sub-agents when available |
+| Policy         | Behavior                                                           |
+| -------------- | ------------------------------------------------------------------ |
+| `strict`       | Reject below `minConfidenceThreshold` — no best-effort fallthrough |
+| `best_effort`  | Route to highest-scoring agent even below threshold                |
+| `hierarchical` | Delegate to specialization sub-agents when available               |
 
 #### Scoring Formula
 
@@ -87,22 +87,22 @@ score = (skillMatch × 0.4) + (domainMatch × 0.3) + (loadFactor × 0.2) + (lang
 
 #### Decision Types
 
-| Type | When |
-|---|---|
-| `primary` | Top agent exceeds confidence threshold and is not ambiguous with runner-up |
+| Type            | When                                                                                                      |
+| --------------- | --------------------------------------------------------------------------------------------------------- |
+| `primary`       | Top agent exceeds confidence threshold and is not ambiguous with runner-up                                |
 | `clarification` | Top two agents score within `ambiguityThreshold`; includes `candidateAgents` and `clarificationQuestions` |
-| `fallback` | No agents available, all below threshold (strict mode), or all busy/offline |
+| `fallback`      | No agents available, all below threshold (strict mode), or all busy/offline                               |
 
 ### Agent Registry
 
-| Method | Description |
-|---|---|
-| `register(capabilities)` | Add or update an agent's capabilities |
-| `unregister(agentId)` | Remove an agent by ID |
-| `get(agentId)` | Retrieve a single agent's capabilities |
-| `getAll()` | Get all registered agents as an array |
-| `has(agentId)` | Check if an agent is registered |
-| `clear()` | Remove all agents |
+| Method                   | Description                            |
+| ------------------------ | -------------------------------------- |
+| `register(capabilities)` | Add or update an agent's capabilities  |
+| `unregister(agentId)`    | Remove an agent by ID                  |
+| `get(agentId)`           | Retrieve a single agent's capabilities |
+| `getAll()`               | Get all registered agents as an array  |
+| `has(agentId)`           | Check if an agent is registered        |
+| `clear()`                | Remove all agents                      |
 
 ## Related Packages
 

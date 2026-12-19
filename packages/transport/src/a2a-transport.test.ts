@@ -1,6 +1,10 @@
 import type { AgentCapabilities, HandoffRequest } from '@reaatech/agent-handoff';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { A2ATransport } from './a2a-transport.js';
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+});
 
 function createAgent(overrides?: Partial<AgentCapabilities>): AgentCapabilities {
   return {
@@ -81,6 +85,54 @@ describe('A2ATransport', () => {
     const request = createRequest({ targetAgent: createAgent({ metadata: {} }) });
 
     await expect(transport.sendHandoff(request)).rejects.toThrow('no A2A endpoint configured');
+  });
+
+  it('rejects malformed, insecure, unsupported, and credentialed endpoints', async () => {
+    vi.stubEnv('NODE_ENV', 'production');
+    const mockClient = { get: vi.fn(), post: vi.fn() };
+    const transport = new A2ATransport(mockClient);
+    const endpoints = [
+      'not-a-url',
+      'http://agent-1.example.com',
+      'ftp://agent-1.example.com',
+      'https://user:secret@agent-1.example.com',
+    ];
+
+    for (const endpoint of endpoints) {
+      const request = createRequest({ targetAgent: createAgent({ metadata: { endpoint } }) });
+      await expect(transport.sendHandoff(request)).rejects.toThrow();
+    }
+    expect(mockClient.post).not.toHaveBeenCalled();
+  });
+
+  it('allows HTTP endpoints only in development', async () => {
+    vi.stubEnv('NODE_ENV', 'development');
+    const mockClient = {
+      get: vi.fn(),
+      post: vi.fn().mockResolvedValue({ data: { accepted: true, responseCode: 200 } }),
+    };
+    const transport = new A2ATransport(mockClient);
+    const request = createRequest({
+      targetAgent: createAgent({ metadata: { endpoint: 'http://localhost:3000/' } }),
+    });
+
+    const result = await transport.sendHandoff(request);
+    expect(result.accepted).toBe(true);
+    expect(mockClient.post).toHaveBeenCalledWith(
+      'http://localhost:3000/handoffs',
+      expect.any(Object),
+      expect.any(Object),
+    );
+  });
+
+  it('rejects oversized payloads before calling the HTTP client', async () => {
+    const mockClient = { get: vi.fn(), post: vi.fn() };
+    const transport = new A2ATransport(mockClient);
+    const request = createRequest();
+    request.payload.compressedContext.summary = 'x'.repeat(50 * 1024 * 1024);
+
+    await expect(transport.sendHandoff(request)).rejects.toThrow('maximum payload size');
+    expect(mockClient.post).not.toHaveBeenCalled();
   });
 
   it('retries on network error', async () => {

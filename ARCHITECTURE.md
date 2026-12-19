@@ -47,7 +47,7 @@ export class HandoffManager {
       router?: HandoffRouter;
       compressor?: ContextCompressor;
       transportFactory?: TransportFactory;
-    }
+    },
   );
 
   /**
@@ -61,11 +61,11 @@ export class HandoffManager {
    */
   on<E extends keyof HandoffEventMap>(
     event: E,
-    handler: (payload: HandoffEventMap[E]) => void
+    handler: (payload: HandoffEventMap[E]) => void,
   ): void;
   off<E extends keyof HandoffEventMap>(
     event: E,
-    handler: (payload: HandoffEventMap[E]) => void
+    handler: (payload: HandoffEventMap[E]) => void,
   ): void;
 
   /**
@@ -494,7 +494,7 @@ export class CapabilityBasedRouter implements HandoffRouter {
 
   async route(
     payload: HandoffPayload,
-    availableAgents: AgentCapabilities[]
+    availableAgents: AgentCapabilities[],
   ): Promise<RoutingDecision> {
     // 1. Filter to compatible agents
     const compatibleAgents = this.filterByCompatibility(payload, availableAgents);
@@ -666,12 +666,12 @@ export class MCPTransport implements TransportLayer {
 export interface HttpClient {
   get<T>(
     url: string,
-    options?: { headers?: Record<string, string>; timeout?: number }
+    options?: { headers?: Record<string, string>; timeout?: number },
   ): Promise<{ data: T }>;
   post<T>(
     url: string,
     body: unknown,
-    options?: { headers?: Record<string, string>; timeout?: number }
+    options?: { headers?: Record<string, string>; timeout?: number },
   ): Promise<{ data: T }>;
 }
 
@@ -681,7 +681,7 @@ export class A2ATransport implements TransportLayer {
 
   constructor(
     private httpClient: HttpClient,
-    private authHeaders?: Record<string, string>
+    private authHeaders?: Record<string, string>,
   ) {}
 
   async sendHandoff(request: HandoffRequest): Promise<HandoffResponse> {
@@ -701,13 +701,13 @@ export class A2ATransport implements TransportLayer {
           {
             headers: this.authHeaders,
             timeout: request.timeout || 30000,
-          }
+          },
         ),
       {
         maxRetries: 3,
         backoff: 'exponential',
         shouldRetry: (error) => isNetworkError(error) || isServerError(error),
-      }
+      },
     );
 
     return response.data;
@@ -759,7 +759,7 @@ export class HandoffExecutor {
     private compressor: ContextCompressor,
     private validator: HandoffValidator,
     private transportFactory: TransportFactory,
-    private eventEmitter: TypedEventEmitter<HandoffEventMap>
+    private eventEmitter: TypedEventEmitter<HandoffEventMap>,
   ) {}
 
   async executeHandoff(context: HandoffContext, options?: HandoffOptions): Promise<HandoffResult> {
@@ -776,7 +776,7 @@ export class HandoffExecutor {
       // 1. Compress context
       const compressedContext = await this.compressor.compress(
         context.messages,
-        options?.compressionOptions
+        options?.compressionOptions,
       );
 
       // 2. Build payload
@@ -840,7 +840,7 @@ export class HandoffExecutor {
     handoffId: string,
     payload: HandoffPayload,
     decision: RoutingDecision,
-    options?: HandoffOptions
+    options?: HandoffOptions,
   ): Promise<HandoffResult> {
     switch (decision.type) {
       case 'primary':
@@ -856,11 +856,11 @@ export class HandoffExecutor {
     handoffId: string,
     payload: HandoffPayload,
     decision: PrimaryRoute,
-    options?: HandoffOptions
+    options?: HandoffOptions,
   ): Promise<HandoffResult> {
     const transport = this.transportFactory.getTransport(
       decision.targetAgent,
-      options?.preferredTransport
+      options?.preferredTransport,
     );
 
     const validation = await this.validator.validatePayload(payload, decision.targetAgent);
@@ -903,13 +903,13 @@ export class HandoffExecutor {
     payload: HandoffPayload,
     decision: PrimaryRoute,
     response: HandoffResponse,
-    options?: HandoffOptions
+    options?: HandoffOptions,
   ): Promise<HandoffResult> {
     // Try next best alternative agent
     for (const alternative of decision.alternatives) {
       const altTransport = this.transportFactory.getTransport(
         alternative,
-        options?.preferredTransport
+        options?.preferredTransport,
       );
       const altRequest: HandoffRequest = {
         payload,
@@ -958,7 +958,7 @@ export class HandoffError extends Error {
   constructor(
     message: string,
     public readonly code: HandoffErrorCode,
-    public readonly details?: Record<string, unknown>
+    public readonly details?: Record<string, unknown>,
   ) {
     super(message);
     this.name = 'HandoffError';
@@ -984,7 +984,7 @@ export class TransportError extends HandoffError {
 export class ValidationError extends HandoffError {
   constructor(
     message: string,
-    public readonly validationErrors: string[]
+    public readonly validationErrors: string[],
   ) {
     super(message, 'validation_error', { validationErrors });
   }
@@ -993,7 +993,7 @@ export class ValidationError extends HandoffError {
 export class TimeoutError extends HandoffError {
   constructor(
     message: string,
-    public readonly timeoutMs: number
+    public readonly timeoutMs: number,
   ) {
     super(message, 'timeout_error', { timeoutMs });
   }
@@ -1002,7 +1002,7 @@ export class TimeoutError extends HandoffError {
 export class RejectionError extends HandoffError {
   constructor(
     message: string,
-    public readonly rejectionReason: string
+    public readonly rejectionReason: string,
   ) {
     super(message, 'rejection_error', { rejectionReason });
   }
@@ -1038,7 +1038,7 @@ export async function withRetry<T>(
     baseDelayMs?: number;
     maxDelayMs?: number;
     shouldRetry: (error: unknown) => boolean;
-  }
+  },
 ): Promise<T> {
   let lastError: unknown;
 

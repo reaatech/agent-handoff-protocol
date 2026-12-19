@@ -53,33 +53,33 @@ console.log(`Intents detected: ${result.intents.length}`);
 
 ### Compressors
 
-| Export | Strategy | Best For |
-|---|---|---|
-| `HybridCompressor` | Sliding window + summary + key facts + entities + intents | General purpose (default) |
-| `SummaryCompressor` | Extractive summarization with sentence scoring | Long conversations needing a condensed overview |
-| `SlidingWindowCompressor` | Most recent N messages within token budget | Chat-style agents where recency matters most |
+| Export                    | Strategy                                                  | Best For                                        |
+| ------------------------- | --------------------------------------------------------- | ----------------------------------------------- |
+| `HybridCompressor`        | Sliding window + summary + key facts + entities + intents | General purpose (default)                       |
+| `SummaryCompressor`       | Extractive summarization with sentence scoring            | Long conversations needing a condensed overview |
+| `SlidingWindowCompressor` | Most recent N messages within token budget                | Chat-style agents where recency matters most    |
 
 ### Base Classes & Interfaces
 
-| Export | Description |
-|---|---|
-| `BaseCompressor` | Abstract class with `tokenCounter` and `estimateTokens()` |
-| `SimpleTokenCounter` | Fast heuristic: CJK chars ≈ 0.67 tokens, ASCII ≈ 0.25 tokens |
-| `TokenCounter` | Interface: `estimate(text: string): number` |
-| `CompressionStrategy` | Interface: `name`, `compress(messages, options?)` |
+| Export                | Description                                                  |
+| --------------------- | ------------------------------------------------------------ |
+| `BaseCompressor`      | Abstract class with `tokenCounter` and `estimateTokens()`    |
+| `SimpleTokenCounter`  | Fast heuristic: CJK chars ≈ 0.67 tokens, ASCII ≈ 0.25 tokens |
+| `TokenCounter`        | Interface: `estimate(text: string): number`                  |
+| `CompressionStrategy` | Interface: `name`, `compress(messages, options?)`            |
 
 ### Compression Output (`CompressedContext`)
 
-| Field | Type | Description |
-|---|---|---|
-| `summary` | `string` | Condensed conversation narrative |
-| `keyFacts` | `KeyFact[]` | Extracted facts with importance scores and source message IDs |
-| `intents` | `Intent[]` | Detected user intents with confidence scores |
-| `entities` | `Entity[]` | Extracted emails, phones, names, organizations |
-| `openItems` | `OpenItem[]` | Pending questions and action items with priority |
-| `originalTokenCount` | `number` | Token count of uncompressed input |
-| `compressedTokenCount` | `number` | Token count of compressed output |
-| `compressionRatio` | `number` | `compressed / original` (lower = better compression) |
+| Field                  | Type         | Description                                                   |
+| ---------------------- | ------------ | ------------------------------------------------------------- |
+| `summary`              | `string`     | Condensed conversation narrative                              |
+| `keyFacts`             | `KeyFact[]`  | Extracted facts with importance scores and source message IDs |
+| `intents`              | `Intent[]`   | Detected user intents with confidence scores                  |
+| `entities`             | `Entity[]`   | Extracted emails, phones, names, organizations                |
+| `openItems`            | `OpenItem[]` | Pending questions and action items with priority              |
+| `originalTokenCount`   | `number`     | Token count of uncompressed input                             |
+| `compressedTokenCount` | `number`     | Token count of compressed output                              |
+| `compressionRatio`     | `number`     | `compressed / original` (lower = better compression)          |
 
 ## Custom Compressors
 
