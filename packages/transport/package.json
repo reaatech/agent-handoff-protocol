@@ -1,6 +1,6 @@
 {
   "name": "@reaatech/agent-handoff-transport",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Transport layer (MCP + A2A) for the Agent Handoff Protocol",
   "license": "MIT",
   "author": "Rick Somers <rick@reaatech.com> (https://reaatech.com)",
