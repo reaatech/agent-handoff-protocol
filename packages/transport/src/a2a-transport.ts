@@ -191,6 +191,10 @@ export class A2ATransport implements TransportLayer {
         agentId: agent.agentId,
       });
     }
-    return endpoint.replace(/\/+$/, '');
+    let normalized = endpoint;
+    while (normalized.endsWith('/')) {
+      normalized = normalized.slice(0, -1);
+    }
+    return normalized;
   }
 }
